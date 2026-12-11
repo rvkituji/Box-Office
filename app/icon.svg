@@ -1,0 +1,60 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#650009"/>
+      <stop offset="100%" stop-color="#A00012"/>
+    </linearGradient>
+
+    <linearGradient id="ticket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF4E9"/>
+      <stop offset="100%" stop-color="#FFC9B7"/>
+    </linearGradient>
+  </defs>
+
+ 
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+ 
+  <g transform="rotate(-18 32 32)">
+    <path
+      d="M14 19 H50 Q53 19 53 22 V25
+         C48 25 48 31 53 31 V33
+         C48 33 48 39 53 39 V42
+         Q53 45 50 45 H14
+         Q11 45 11 42 V39
+         C16 39 16 33 11 33 V31
+         C16 31 16 25 11 25 V22
+         Q11 19 14 19 Z"
+      fill="url(#ticket)"
+    />
+
+   
+    <rect
+      x="17" y="23" width="30" height="18"
+      rx="3"
+      fill="none"
+      stroke="#990014"
+      stroke-width="1.8"
+    />
+
+    
+    <path
+      d="M32 26 L34 30.5 L39 31.2
+         L35.5 34.5 L36.3 39
+         L32 36.7 L27.7 39
+         L28.5 34.5 L25 31.2
+         L30 30.5 Z"
+      fill="#990014"
+    />
+
+    
+    <path
+      d="M20 29 V31 M20 34 V36
+         M44 29 V31 M44 34 V36"
+      stroke="#990014"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>
