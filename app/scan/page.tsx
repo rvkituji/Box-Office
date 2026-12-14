@@ -133,7 +133,7 @@ export default function ScanPage() {
 
         <div className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex min-h-85 items-center justify-center overflow-hidden rounded-xl bg-muted p-4">
-            {!isScanning ? (
+            {!isScanning && !isStarting ? (
               <div className="flex flex-col items-center text-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -163,7 +163,7 @@ export default function ScanPage() {
             <div
               id="qr-reader"
               className={`w-full overflow-hidden rounded-lg ${
-                isScanning ? "block" : "hidden"
+                isScanning || isStarting ? "block" : "hidden"
               }`}
             />
           </div>
