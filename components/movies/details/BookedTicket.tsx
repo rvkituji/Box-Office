@@ -19,9 +19,9 @@ export default function BookedTicket({ booking }: BookedTicketProps) {
 
   const maskedPhone = `••••  ••${booking.phoneNumber.slice(-2)}`;
 
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-    booking.id,
-  )}`;
+  const ticketUrl = `https://cinema-box-office.vercel.app/ticket/${booking.id}`;
+
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(ticketUrl)}`;
 
   const handleDownload = async () => {
     if (!ticketRef.current || isDownloading) return;

@@ -12,22 +12,29 @@ export default function ScanPage() {
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const isRunningRef = useRef(false);
+  const hasScannedRef = useRef(false);
 
   const [isStarting, setIsStarting] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [error, setError] = useState("");
 
-  const getTicketId = (value: string) => {
-    try {
-      const url = new URL(value);
-      const match = url.pathname.match(/\/ticket\/([^/]+)/);
+  const getTicketId = (value: string): string | null => {
+    const scannedValue = value.trim();
 
-      if (match) {
-        return match[1];
-      }
+    try {
+      const url = new URL(scannedValue);
+
+      const match = url.pathname.match(
+        /^\/ticket\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i,
+      );
+
+      return match ? match[1] : null;
     } catch {}
 
-    return value.trim();
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    return uuidPattern.test(scannedValue) ? scannedValue : null;
   };
 
   const startScanner = async () => {
@@ -35,6 +42,7 @@ export default function ScanPage() {
 
     setError("");
     setIsStarting(true);
+    hasScannedRef.current = false;
 
     try {
       const scanner = new Html5Qrcode("qr-reader");
@@ -48,16 +56,26 @@ export default function ScanPage() {
           aspectRatio: 1,
         },
         async (decodedText) => {
-          if (!isRunningRef.current) return;
+          if (!isRunningRef.current || hasScannedRef.current) return;
 
           const ticketId = getTicketId(decodedText);
 
+          if (!ticketId) {
+            setError(
+              "Invalid ticket QR code. Please scan a Box Office ticket.",
+            );
+            return;
+          }
+
+          hasScannedRef.current = true;
           isRunningRef.current = false;
           setIsScanning(false);
 
           try {
             await scanner.stop();
-          } catch {}
+          } catch (error) {
+            console.error("Failed to stop scanner:", error);
+          }
 
           router.push(`/ticket/${ticketId}`);
         },
@@ -66,8 +84,12 @@ export default function ScanPage() {
 
       isRunningRef.current = true;
       setIsScanning(true);
-    } catch {
+    } catch (error) {
+      console.error("Camera error:", error);
+
       isRunningRef.current = false;
+      setIsScanning(false);
+
       setError(
         "Unable to access the camera. Please allow camera permission and try again.",
       );
@@ -84,7 +106,6 @@ export default function ScanPage() {
 
       if (scanner && isRunningRef.current) {
         isRunningRef.current = false;
-
         scanner.stop().catch(() => {});
       }
     };
@@ -177,7 +198,7 @@ export default function ScanPage() {
             </button>
 
             {error && (
-              <p className="mt-4 text-center text-sm font-medium text-gray-50">
+              <p className="mt-4 text-center text-sm font-medium text-red-500">
                 {error}
               </p>
             )}

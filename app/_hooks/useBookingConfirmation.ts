@@ -16,11 +16,18 @@ export type ConfirmedBooking = BookingConfirmationData & {
   id: string;
   fullName: string;
   phoneNumber: string;
+  createdAt: string;
+};
+
+type BookingError = Error & {
+  status?: number;
+  bookedSeats?: string[];
 };
 
 export function useBookingConfirmation() {
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const handlePhoneChange = (value: string) => {
     setPhoneNumber(value.replace(/\D/g, "").slice(0, 8));
@@ -28,21 +35,46 @@ export function useBookingConfirmation() {
 
   const isValid = fullName.trim().length > 0 && /^\d{8}$/.test(phoneNumber);
 
-  const confirmBooking = (data: BookingConfirmationData) => {
-    if (!isValid) return null;
+  const confirmBooking = async (
+    data: BookingConfirmationData,
+  ): Promise<string | null> => {
+    if (!isValid || isSaving) return null;
 
-    const id = crypto.randomUUID();
+    setIsSaving(true);
 
-    const booking: ConfirmedBooking = {
-      ...data,
-      id,
-      fullName: fullName.trim(),
-      phoneNumber,
-    };
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...data,
+          fullName: fullName.trim(),
+          phoneNumber,
+        }),
+      });
 
-    sessionStorage.setItem(`box-office-ticket-${id}`, JSON.stringify(booking));
+      const result = await response.json();
 
-    return id;
+      if (!response.ok) {
+        const error = new Error(
+          result.error || "Booking failed.",
+        ) as BookingError;
+
+        error.status = response.status;
+        error.bookedSeats = result.bookedSeats ?? [];
+
+        throw error;
+      }
+
+      return result.id as string;
+    } catch (error) {
+      console.error("Booking confirmation failed:", error);
+      throw error;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return {
@@ -51,6 +83,7 @@ export function useBookingConfirmation() {
     phoneNumber,
     handlePhoneChange,
     isValid,
+    isSaving,
     confirmBooking,
   };
 }

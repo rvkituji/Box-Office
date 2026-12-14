@@ -15,23 +15,39 @@ export default function TicketPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedBooking = sessionStorage.getItem(
-      `box-office-ticket-${params.id}`,
-    );
+    let isMounted = true;
 
-    if (savedBooking) {
+    async function loadBooking() {
       try {
-        const parsedBooking = JSON.parse(savedBooking) as ConfirmedBooking;
+        const response = await fetch(`/api/bookings/${params.id}`, {
+          cache: "no-store",
+        });
 
-        if (parsedBooking.id === params.id) {
-          setBooking(parsedBooking);
+        if (!response.ok) {
+          if (isMounted) setBooking(null);
+          return;
         }
-      } catch {
-        setBooking(null);
+
+        const data = (await response.json()) as ConfirmedBooking;
+
+        if (isMounted && data.id === params.id) {
+          setBooking(data);
+        } else if (isMounted) {
+          setBooking(null);
+        }
+      } catch (error) {
+        console.error("Failed to load ticket:", error);
+        if (isMounted) setBooking(null);
+      } finally {
+        if (isMounted) setIsLoading(false);
       }
     }
 
-    setIsLoading(false);
+    void loadBooking();
+
+    return () => {
+      isMounted = false;
+    };
   }, [params.id]);
 
   return (

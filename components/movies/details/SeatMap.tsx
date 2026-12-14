@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import BookingSummary from "./BookingSummary";
 import { HALLS } from "@/constants/hall";
 import { useSeatSelection } from "@/app/_hooks/useSeatSelection";
-import type { ConfirmedBooking } from "@/app/_hooks/useBookingConfirmation";
 
 type SeatMapProps = {
   movieTitle: string;
@@ -25,6 +24,12 @@ export default function SeatMap({
   const config = HALLS[hall];
 
   const [bookedSeats, setBookedSeats] = useState<string[]>([]);
+
+  const { selectedSeats, toggleSeat, isSelected, handleKeyDown } =
+    useSeatSelection(hall, Boolean(time));
+
+  const selectedSeatsRef = useRef(selectedSeats);
+  selectedSeatsRef.current = selectedSeats;
 
   const bookingDate = new Date();
   bookingDate.setDate(bookingDate.getDate() + selectedDate);
@@ -50,58 +55,106 @@ export default function SeatMap({
     : null;
 
   useEffect(() => {
-    const loadBookedSeats = () => {
-      const savedSeats: string[] = [];
+    if (!time || !formattedTime) {
+      setBookedSeats([]);
+      return;
+    }
 
-      Object.keys(sessionStorage).forEach((key) => {
-        if (!key.startsWith("box-office-ticket-")) return;
+    const controller = new AbortController();
+    const showtime = formattedTime;
 
-        try {
-          const booking = JSON.parse(
-            sessionStorage.getItem(key) || "",
-          ) as ConfirmedBooking;
+    async function loadBookedSeats() {
+      try {
+        const params = new URLSearchParams({
+          movieTitle,
+          movieDate: formattedDate,
+          showtime,
+          hall: `Hall ${hall}`,
+        });
 
-          if (
-            booking.movieTitle === movieTitle &&
-            booking.movieDate === formattedDate &&
-            booking.showtime === formattedTime &&
-            booking.hall === `Hall ${hall}`
-          ) {
-            savedSeats.push(...booking.seats);
-          }
-        } catch {
-          // Ignore invalid booking data.
+        const response = await fetch(
+          `/api/bookings/seats?${params.toString()}`,
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          },
+        );
+
+        if (!response.ok) {
+          const errorText = await response.text();
+
+          throw new Error(
+            `Failed to load booked seats. Status: ${response.status}. Details: ${errorText}`,
+          );
         }
-      });
 
-      setBookedSeats([...new Set(savedSeats)]);
+        const data: { bookedSeats: string[] } = await response.json();
+
+        setBookedSeats(data.bookedSeats);
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+
+        console.error("Failed to load booked seats:", error);
+      }
+    }
+
+    const handleUnavailableSeats = (event: Event) => {
+      const customEvent = event as CustomEvent<{
+        bookedSeats: string[];
+      }>;
+
+      const unavailableSeats = customEvent.detail?.bookedSeats ?? [];
+
+      if (unavailableSeats.length > 0) {
+        setBookedSeats((current) => [
+          ...new Set([...current, ...unavailableSeats]),
+        ]);
+
+        unavailableSeats.forEach((seat) => {
+          if (selectedSeatsRef.current.includes(seat)) {
+            toggleSeat(seat);
+          }
+        });
+      }
+
+      void loadBookedSeats();
     };
 
-    loadBookedSeats();
+    window.addEventListener(
+      "booking:seats-unavailable",
+      handleUnavailableSeats,
+    );
 
-    window.addEventListener("focus", loadBookedSeats);
-    window.addEventListener("pageshow", loadBookedSeats);
+    void loadBookedSeats();
 
     return () => {
-      window.removeEventListener("focus", loadBookedSeats);
-      window.removeEventListener("pageshow", loadBookedSeats);
-    };
-  }, [movieTitle, formattedDate, formattedTime, hall]);
+      controller.abort();
 
-  const {
-    selectedSeats,
-    selectedCount,
-    totalPrice,
-    toggleSeat,
-    isSelected,
-    handleKeyDown,
-  } = useSeatSelection(hall, Boolean(time));
+      window.removeEventListener(
+        "booking:seats-unavailable",
+        handleUnavailableSeats,
+      );
+    };
+  }, [movieTitle, formattedDate, formattedTime, hall, time, toggleSeat]);
 
   const rows = Array.from({ length: config.rows }, (_, index) =>
     String.fromCharCode(65 + index),
   );
 
   const totalSeats = config.rows * config.columns - config.removed.length;
+
+  const selectedCount = selectedSeats.length;
+
+  const vipCount = selectedSeats.filter((seat) => {
+    const row = seat.match(/^[A-Z]+/)?.[0];
+    return row ? config.vipRows.includes(row) : false;
+  }).length;
+
+  const standardCount = selectedCount - vipCount;
+
+  const totalPrice = standardCount * 20000 + vipCount * 40000;
 
   return (
     <section className="bg-white pb-8 dark:bg-[#090909]">

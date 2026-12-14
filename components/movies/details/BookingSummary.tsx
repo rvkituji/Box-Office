@@ -26,6 +26,11 @@ type BookingSummaryProps = {
   selectedSeats: string[];
 };
 
+type BookingError = Error & {
+  status?: number;
+  bookedSeats?: string[];
+};
+
 export default function BookingSummary({
   movieTitle,
   moviePoster,
@@ -43,6 +48,7 @@ export default function BookingSummary({
     phoneNumber,
     handlePhoneChange,
     isValid,
+    isSaving,
     confirmBooking,
   } = useBookingConfirmation();
 
@@ -61,27 +67,55 @@ export default function BookingSummary({
 
   const formattedPrice = `₮${totalPrice.toLocaleString("en-US")}`;
 
-  const handleConfirm = () => {
-    if (!isValid || !time) return;
+  const handleConfirm = async () => {
+    if (!isValid || !time || isSaving) return;
 
-    const id = confirmBooking({
-      movieTitle,
-      moviePoster,
-      movieDate: formattedDate,
-      showtime: formattedTime ?? time,
-      hall: `Hall ${hall}`,
-      seats: selectedSeats,
-      totalPrice,
-    });
+    try {
+      const id = await confirmBooking({
+        movieTitle,
+        moviePoster,
+        movieDate: formattedDate,
+        showtime: formattedTime ?? time,
+        hall: `Hall ${hall}`,
+        seats: selectedSeats,
+        totalPrice,
+      });
 
-    if (!id) return;
+      if (!id) return;
 
-    toast.success("Booking confirmed!", {
-      description: "Your booking details have been confirmed.",
-    });
+      toast.success("Booking confirmed!", {
+        description: "Your booking details have been confirmed.",
+      });
 
-    setIsOpen(false);
-    router.push(`/ticket/${id}`);
+      setIsOpen(false);
+      router.push(`/ticket/${id}`);
+    } catch (error) {
+      const bookingError = error as BookingError;
+
+      if (bookingError.status === 409) {
+        const unavailableSeats = bookingError.bookedSeats ?? [];
+
+        toast.error("Some seats are no longer available.", {
+          description:
+            unavailableSeats.length > 0
+              ? `Already booked: ${unavailableSeats.join(", ")}. Please choose different seats.`
+              : "Please choose different seats and try again.",
+          duration: 5000,
+        });
+
+        window.dispatchEvent(
+          new CustomEvent("booking:seats-unavailable", {
+            detail: { bookedSeats: unavailableSeats },
+          }),
+        );
+
+        return;
+      }
+
+      toast.error("Booking failed", {
+        description: "Unable to save your booking. Please try again.",
+      });
+    }
   };
 
   return (
@@ -241,7 +275,7 @@ export default function BookingSummary({
               className="mt-5 space-y-4"
               onSubmit={(event) => {
                 event.preventDefault();
-                handleConfirm();
+                void handleConfirm();
               }}
             >
               <div>
@@ -292,7 +326,7 @@ export default function BookingSummary({
 
               <button
                 type="submit"
-                disabled={!isValid}
+                disabled={!isValid || isSaving}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#D4D4D4] bg-[#E5E5E5] px-4 py-3 text-sm font-semibold text-black transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#D4D4D4] hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none dark:border-[#484848] dark:bg-[#E5E5E5] dark:text-black"
               >
                 <svg
@@ -311,7 +345,9 @@ export default function BookingSummary({
                   <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
                   <path d="m9 12 2 2 4-4"></path>
                 </svg>{" "}
-                Confirm booking · {formattedPrice}
+                {isSaving
+                  ? "Saving booking..."
+                  : `Confirm booking · ${formattedPrice}`}
               </button>
             </form>
 
