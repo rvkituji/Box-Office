@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -54,13 +54,24 @@ export default function ScanPage() {
     resetCheckIn,
   } = useCheckIn({ booking, setBooking });
 
-  const handleScanAgain = () => {
+  const handleScanAgain = useCallback(() => {
     resetBooking();
     resetCheckIn();
     resetScanner();
     setScannerError("");
     setBookingError("");
-  };
+  }, [resetBooking, resetCheckIn, resetScanner, setBookingError]);
+
+  useEffect(() => {
+    if (!success) return;
+
+    const timer = setTimeout(() => {
+      handleScanAgain();
+      startScanner();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [success, handleScanAgain, startScanner]);
 
   const isCheckedIn = Boolean(booking?.checkedInAt);
 
@@ -76,7 +87,7 @@ export default function ScanPage() {
             <QRScanner
               isStarting={isStarting}
               isScanning={isScanning}
-              error={qrError || scannerError}
+              error={qrError || scannerError || bookingError}
               onStart={startScanner}
             />
           </>
@@ -97,19 +108,10 @@ export default function ScanPage() {
               setPin={setPin}
               isCheckingIn={isCheckingIn}
               isCheckedIn={isCheckedIn}
-              checkedInAt={booking.checkedInAt}
-              error={bookingError || checkInError}
+              error={checkInError}
               success={success}
               onCheckIn={handleCheckIn}
             />
-
-            <button
-              type="button"
-              onClick={handleScanAgain}
-              className="mt-5 flex h-12 w-full items-center justify-center rounded-xl border border-border text-sm font-semibold transition hover:bg-muted"
-            >
-              Scan another ticket
-            </button>
           </div>
         )}
       </main>

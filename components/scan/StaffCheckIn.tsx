@@ -5,7 +5,6 @@ type StaffCheckInProps = {
   setPin: (value: string) => void;
   isCheckingIn: boolean;
   isCheckedIn: boolean;
-  checkedInAt?: string;
   error: string;
   success: string;
   onCheckIn: () => void;
@@ -16,7 +15,6 @@ export default function StaffCheckIn({
   setPin,
   isCheckingIn,
   isCheckedIn,
-  checkedInAt,
   error,
   success,
   onCheckIn,
@@ -40,12 +38,6 @@ export default function StaffCheckIn({
           <p className="text-sm font-medium text-green-500">
             This ticket has already been checked in.
           </p>
-
-          {checkedInAt && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {new Date(checkedInAt).toLocaleString()}
-            </p>
-          )}
         </div>
       ) : (
         <>
