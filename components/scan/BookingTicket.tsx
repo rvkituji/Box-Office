@@ -23,6 +23,16 @@ export default function BookingTicket({ booking }: BookingTicketProps) {
   const formatPrice = (price: number) =>
     `₮ ${new Intl.NumberFormat("en-US").format(price)}`;
 
+  const posterSrc = booking.moviePoster
+    ? /^https?:\/\//i.test(booking.moviePoster)
+      ? booking.moviePoster
+      : `https://image.tmdb.org/t/p/w185${
+          booking.moviePoster.startsWith("/")
+            ? booking.moviePoster
+            : `/${booking.moviePoster}`
+        }`
+    : null;
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-[#171717] text-white shadow-sm">
       <div className="flex h-10 items-center justify-between bg-[#E5E5E5] px-4 text-sm font-semibold text-black">
@@ -35,9 +45,9 @@ export default function BookingTicket({ booking }: BookingTicketProps) {
       </div>
 
       <div className="flex items-center gap-4 border-b border-white/10 p-4">
-        {booking.moviePoster ? (
+        {posterSrc ? (
           <img
-            src={`https://image.tmdb.org/t/p/w185${booking.moviePoster}`}
+            src={posterSrc}
             alt={booking.movieTitle}
             className="h-32 w-21 rounded-md object-cover"
           />

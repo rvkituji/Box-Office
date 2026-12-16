@@ -81,6 +81,7 @@ export async function POST(request: Request, { params }: RouteContext) {
     await put(pathname, JSON.stringify(updatedBooking), {
       access: "private",
       addRandomSuffix: false,
+      allowOverwrite: true,
       contentType: "application/json",
     });
 
