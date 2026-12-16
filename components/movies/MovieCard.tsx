@@ -26,7 +26,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
     <article className="group min-w-0 overflow-hidden rounded-xl border border-[#E5E5E5] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#171717] hover:shadow-lg dark:border-[#171717] dark:bg-[#171717] dark:hover:border-white">
       <a
         href={`/movie/${movie.id}`}
-        className="relative block aspect-[2/3] overflow-hidden bg-neutral-200 dark:bg-neutral-800"
+        className="relative block aspect-2/3 overflow-hidden bg-neutral-200 dark:bg-neutral-800"
       >
         {posterUrl ? (
           <img

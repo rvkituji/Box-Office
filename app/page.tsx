@@ -15,8 +15,6 @@ export default async function Homepage() {
 
       <MovieSection movies={movies} />
 
-{/* end uldsen hesgiig bicne */}
-
       <Footer />
     </main>
   );

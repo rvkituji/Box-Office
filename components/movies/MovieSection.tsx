@@ -60,13 +60,13 @@ export default function MovieSection({ movies }: MovieSectionProps) {
               Now showing
             </h2>
 
-            <span className="mt-[10px] font-[600] text-muted-foreground">
+            <span className="mt-2.5 font-semibold text-muted-foreground">
               {filteredMovies.length} movies
             </span>
           </div>
         </div>
 
-        <div className="flex h-12 w-full items-center gap-3 rounded-[22px] border border-border bg-card px-4 sm:w-[280px] lg:w-[340px]">
+        <div className="flex h-12 w-full items-center gap-3 rounded-[22px] border border-border bg-card px-4 sm:w-70 lg:w-85">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="18"

@@ -25,53 +25,51 @@ export async function GET(request: Request) {
       );
     }
 
-    const paths: string[] = [];
     let cursor: string | undefined;
-    let hasMore = true;
+    const bookedSeats: string[] = [];
 
-    while (hasMore) {
+    do {
       const result = await list({
         prefix: "bookings/",
-        limit: 1000,
         cursor,
       });
 
-      paths.push(...result.blobs.map((blob) => blob.pathname));
-
-      cursor = result.cursor;
-      hasMore = result.hasMore;
-    }
-
-    const bookings = await Promise.all(
-      paths.map(async (pathname) => {
-        const result = await get(pathname, {
+      for (const blob of result.blobs) {
+        const bookingResult = await get(blob.pathname, {
           access: "private",
         });
 
-        if (!result || !result.stream) {
-          throw new Error(`Unable to read booking: ${pathname}`);
+        if (
+          !bookingResult ||
+          bookingResult.statusCode !== 200 ||
+          !bookingResult.stream
+        ) {
+          continue;
         }
 
-        return (await new Response(result.stream).json()) as Booking;
-      }),
-    );
+        const booking = (await new Response(
+          bookingResult.stream,
+        ).json()) as Booking;
 
-    const bookedSeats = bookings
-      .filter(
-        (booking) =>
+        const matchesScreening =
           booking.movieTitle === movieTitle &&
           booking.movieDate === movieDate &&
           booking.showtime === showtime &&
-          booking.hall === hall,
-      )
-      .flatMap((booking) => booking.seats);
+          booking.hall === hall;
+
+        if (matchesScreening && Array.isArray(booking.seats)) {
+          bookedSeats.push(...booking.seats);
+        }
+      }
+
+      cursor = result.hasMore ? result.cursor : undefined;
+    } while (cursor);
 
     return NextResponse.json(
-      { bookedSeats: [...new Set(bookedSeats)] },
+      { bookedSeats },
       {
-        headers: {
-          "Cache-Control": "no-store",
-        },
+        status: 200,
+        headers: { "Cache-Control": "no-store" },
       },
     );
   } catch (error) {

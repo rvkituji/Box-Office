@@ -79,7 +79,7 @@ export default function BookedTicket({ booking }: BookedTicketProps) {
           ref={ticketRef}
           className="overflow-hidden rounded-2xl border border-border bg-card"
         >
-          <div className="flex items-center justify-between bg-[#F5F5F5] px-5 py-4 text-[#171717]">
+          <div className="flex items-center justify-between bg-[#F5F5F5] px-5 py-2 text-[#171717]">
             <div className="flex items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -166,7 +166,7 @@ export default function BookedTicket({ booking }: BookedTicketProps) {
                   TICKET HOLDER
                 </p>
                 <p className="mt-1 text-xl font-bold">{booking.fullName}</p>
-                <p className="mt-0.5  text-sm font-bold text-muted-foreground">
+                <p className="mt-0.5  text-sm font-bold leading-relaxed text-muted-foreground">
                   {maskedPhone}
                 </p>
               </div>
