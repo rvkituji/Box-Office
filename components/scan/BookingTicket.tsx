@@ -37,7 +37,7 @@ export default function BookingTicket({ booking }: BookingTicketProps) {
       <div className="flex items-center gap-4 border-b border-white/10 p-4">
         {booking.moviePoster ? (
           <img
-            src={booking.moviePoster}
+            src={`https://image.tmdb.org/t/p/w185${booking.moviePoster}`}
             alt={booking.movieTitle}
             className="h-32 w-21 rounded-md object-cover"
           />
