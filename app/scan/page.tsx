@@ -73,7 +73,7 @@ export default function ScanPage() {
     return () => clearTimeout(timer);
   }, [success, handleScanAgain, startScanner]);
 
-  const isCheckedIn = Boolean(booking?.checkedInAt);
+  const isCheckedIn = Boolean(booking?.checkedInAt) && !success;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
