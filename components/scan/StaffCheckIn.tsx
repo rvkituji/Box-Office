@@ -27,7 +27,7 @@ export default function StaffCheckIn({
         <span
           className={`text-xs ${
             isCheckedIn
-              ? "text-black dark:text-white border rounded-xl bg-[black] dark:bg-[white] border-border flex justify-center items-center"
+              ? "text-black dark:text-white border rounded-xl bg-[white] dark:bg-[black] border-border flex justify-center items-center"
               : "text-muted-foreground"
           }`}
         >
@@ -37,10 +37,9 @@ export default function StaffCheckIn({
 
       {isCheckedIn ? (
         <div className="mt-6">
-          <p className="text-sm font-medium text-black dark:text-white border rounded-xl bg-[black] dark:bg-[white] border-border flex justify-center items-center">
+          <p className="text-sm font-medium text-black dark:text-white border rounded-xl bg-[white] dark:bg-[black] border-border flex justify-center items-center">
             This ticket has already been checked in.
           </p>
-          `
         </div>
       ) : (
         <>
