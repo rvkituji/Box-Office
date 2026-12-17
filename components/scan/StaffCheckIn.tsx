@@ -25,10 +25,10 @@ export default function StaffCheckIn({
         <h2 className="font-semibold">Staff admission</h2>
 
         <span
-          className={`text-xs ${
+          className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
             isCheckedIn
-              ? "text-black dark:text-white border rounded-xl bg-[white] dark:bg-[black] border-border flex justify-center items-center"
-              : "text-muted-foreground"
+              ? "border-gray-300 bg-gray-100 text-black dark:border-white/15 dark:bg-white/10 dark:text-white"
+              : "border-border bg-muted px-3 py-1.5 text-muted-foreground"
           }`}
         >
           {isCheckedIn ? "Checked in" : "Awaiting check-in"}
@@ -37,7 +37,7 @@ export default function StaffCheckIn({
 
       {isCheckedIn ? (
         <div className="mt-6">
-          <p className="text-sm font-medium text-black dark:text-white border rounded-xl bg-[white] dark:bg-[black] border-border flex justify-center items-center">
+          <p className="rounded-xl border border-gray-300 bg-gray-100 px-4 py-4 text-center text-sm font-medium text-black dark:border-white/15 dark:bg-white/10 dark:text-white">
             This ticket has already been checked in.
           </p>
         </div>
