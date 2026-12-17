@@ -37,7 +37,24 @@ export default function BookingTicket({ booking }: BookingTicketProps) {
     <div className="overflow-hidden rounded-xl border border-border bg-[#171717] text-white shadow-sm">
       <div className="flex h-10 items-center justify-between bg-[#E5E5E5] px-4 text-sm font-semibold text-black">
         <span className="flex items-center gap-2">
-          <span>▣</span>
+          <span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="25"
+              height="25"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2 9a3 3 0 0 0 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z" />
+              <path d="M13 5v2" />
+              <path d="M13 11v2" />
+              <path d="M13 17v2" />
+            </svg>
+          </span>
           Box Office
         </span>
 
