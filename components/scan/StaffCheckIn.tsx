@@ -5,6 +5,7 @@ type StaffCheckInProps = {
   setPin: (value: string) => void;
   isCheckingIn: boolean;
   isCheckedIn: boolean;
+  isAlreadyCheckedIn: boolean;
   error: string;
   success: string;
   onCheckIn: () => void;
@@ -15,6 +16,7 @@ export default function StaffCheckIn({
   setPin,
   isCheckingIn,
   isCheckedIn,
+  isAlreadyCheckedIn,
   error,
   success,
   onCheckIn,
@@ -28,17 +30,23 @@ export default function StaffCheckIn({
           className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
             isCheckedIn
               ? "border-gray-300 bg-gray-100 text-black dark:border-white/15 dark:bg-white/10 dark:text-white"
-              : "border-border bg-muted px-3 py-1.5 text-muted-foreground"
+              : "border-border bg-muted text-muted-foreground"
           }`}
         >
           {isCheckedIn ? "Checked in" : "Awaiting check-in"}
         </span>
       </div>
 
-      {isCheckedIn ? (
+      {isAlreadyCheckedIn ? (
         <div className="mt-6">
           <p className="rounded-xl border border-gray-300 bg-gray-100 px-4 py-4 text-center text-sm font-medium text-black dark:border-white/15 dark:bg-white/10 dark:text-white">
             This ticket has already been checked in.
+          </p>
+        </div>
+      ) : success ? (
+        <div className="mt-6">
+          <p className="rounded-xl border border-gray-300 bg-gray-100 px-4 py-4 text-center text-sm font-medium text-black dark:border-white/15 dark:bg-white/10 dark:text-white">
+            {success}
           </p>
         </div>
       ) : (
@@ -77,10 +85,6 @@ export default function StaffCheckIn({
 
       {error && (
         <p className="mt-4 text-sm font-medium text-red-500">{error}</p>
-      )}
-
-      {success && (
-        <p className="mt-4 text-sm font-medium text-green-500">{success}</p>
       )}
     </div>
   );
