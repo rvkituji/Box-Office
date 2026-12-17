@@ -1,21 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { useZxing } from "react-zxing";
 
 type UseQRScannerProps = {
   onScan: (ticketId: string) => void;
 };
 
 export function useQRScanner({ onScan }: UseQRScannerProps) {
-  const scannerRef = useRef<Html5Qrcode | null>(null);
-  const isRunningRef = useRef(false);
-  const hasScannedRef = useRef(false);
-  const onScanRef = useRef(onScan);
-
   const [isStarting, setIsStarting] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const [error, setError] = useState("");
+
+  const hasScannedRef = useRef(false);
+  const onScanRef = useRef(onScan);
 
   useEffect(() => {
     onScanRef.current = onScan;
@@ -26,6 +24,7 @@ export function useQRScanner({ onScan }: UseQRScannerProps) {
 
     try {
       const url = new URL(scannedValue);
+
       const match = url.pathname.match(
         /^\/ticket\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i,
       );
@@ -39,86 +38,75 @@ export function useQRScanner({ onScan }: UseQRScannerProps) {
     return uuidPattern.test(scannedValue) ? scannedValue : null;
   };
 
-  const startScanner = useCallback(async () => {
-    if (isStarting || isRunningRef.current) return;
+  const { ref } = useZxing({
+    paused: !isScanning,
+    constraints: {
+      video: {
+        facingMode: { ideal: "environment" },
+      },
+      audio: false,
+    },
+    onDecodeResult(result) {
+      if (hasScannedRef.current) return;
 
-    setError("");
-    setIsStarting(true);
-    hasScannedRef.current = false;
+      const ticketId = getTicketId(result.rawValue);
+      if (!ticketId) {
+        setError("Invalid ticket QR code. Please scan a Box Office ticket.");
+        return;
+      }
 
-    try {
-      const scanner = new Html5Qrcode("qr-reader");
-      scannerRef.current = scanner;
-
-      await scanner.start(
-        { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1,
-        },
-        async (decodedText) => {
-          if (!isRunningRef.current || hasScannedRef.current) return;
-
-          const ticketId = getTicketId(decodedText);
-
-          if (!ticketId) {
-            setError(
-              "Invalid ticket QR code. Please scan a Box Office ticket.",
-            );
-            return;
-          }
-
-          hasScannedRef.current = true;
-          isRunningRef.current = false;
-          setIsScanning(false);
-          setError("");
-
-          try {
-            await scanner.stop();
-          } catch (error) {
-            console.error("Failed to stop scanner:", error);
-          }
-
-          onScanRef.current(ticketId);
-        },
-        () => {},
-      );
-
-      isRunningRef.current = true;
-      setIsScanning(true);
-    } catch (error) {
-      console.error("Camera error:", error);
-
-      isRunningRef.current = false;
+      hasScannedRef.current = true;
       setIsScanning(false);
-      scannerRef.current = null;
+      setIsStarting(false);
+      setError("");
 
-      setError(
-        "Unable to access the camera. Please allow camera permission and try again.",
-      );
-    } finally {
+      onScanRef.current(ticketId);
+    },
+    onError(error) {
+      console.error("QR scanner error:", error);
+    },
+  });
+
+  useEffect(() => {
+    if (!isScanning || !isStarting) return;
+
+    const video = ref.current;
+
+    if (!video) return;
+
+    const handlePlaying = () => {
+      setIsStarting(false);
+    };
+
+    video.addEventListener("playing", handlePlaying);
+
+    if (!video.paused) {
       setIsStarting(false);
     }
-  }, [isStarting]);
+
+    return () => {
+      video.removeEventListener("playing", handlePlaying);
+    };
+  }, [isScanning, isStarting, ref]);
+
+  const startScanner = useCallback(() => {
+    if (isStarting || isScanning) return;
+
+    hasScannedRef.current = false;
+    setError("");
+    setIsStarting(true);
+    setIsScanning(true);
+  }, [isStarting, isScanning]);
 
   const resetScanner = useCallback(() => {
     hasScannedRef.current = false;
     setError("");
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      const scanner = scannerRef.current;
-
-      if (scanner && isRunningRef.current) {
-        isRunningRef.current = false;
-        scanner.stop().catch(() => {});
-      }
-    };
+    setIsStarting(false);
+    setIsScanning(false);
   }, []);
 
   return {
+    ref,
     isStarting,
     isScanning,
     error,

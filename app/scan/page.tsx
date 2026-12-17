@@ -37,6 +37,7 @@ export default function ScanPage() {
   );
 
   const {
+    ref,
     isStarting,
     isScanning,
     error: qrError,
@@ -83,11 +84,11 @@ export default function ScanPage() {
         {!booking && !isLoadingBooking && (
           <>
             <ScanHeader />
-
             <QRScanner
+              ref={ref}
               isStarting={isStarting}
               isScanning={isScanning}
-              error={qrError || scannerError || bookingError}
+              error={qrError || scannerError}
               onStart={startScanner}
             />
           </>

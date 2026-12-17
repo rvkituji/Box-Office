@@ -1,6 +1,7 @@
 "use client";
 
 type QRScannerProps = {
+  ref: React.RefObject<HTMLVideoElement | null>;
   isStarting: boolean;
   isScanning: boolean;
   error: string;
@@ -8,6 +9,7 @@ type QRScannerProps = {
 };
 
 export default function QRScanner({
+  ref,
   isStarting,
   isScanning,
   error,
@@ -43,9 +45,11 @@ export default function QRScanner({
           </div>
         )}
 
-        <div
-          id="qr-reader"
-          className={`w-full overflow-hidden rounded-lg ${
+        <video
+          ref={ref}
+          muted
+          playsInline
+          className={`w-full rounded-lg object-cover ${
             isScanning || isStarting ? "block" : "hidden"
           }`}
         />
