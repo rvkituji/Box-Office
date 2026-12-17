@@ -28,7 +28,7 @@ export default function Header() {
             </svg>
           </div>
 
-          <span className="text-xl font-[900] font-sans tracking-tighter text-foreground sm:text-2xl">
+          <span className="text-xl font-black font-sans tracking-tighter text-foreground sm:text-2xl">
             Box Office
           </span>
         </a>

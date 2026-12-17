@@ -67,14 +67,14 @@ export default function MovieDatePicker({
           </span>
         </div>
 
-        <div className="mt-5 grid max-w-[780px] grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="mt-5 grid max-w-195 grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {dates.map((date, index) => (
             <button
               key={date.date}
               type="button"
               onClick={() => onDateChange(index)}
               aria-pressed={selectedDate === index}
-              className={`group flex h-[64px] flex-col items-center justify-center gap-2 rounded-xl border transition ${
+              className={`group flex h-16 flex-col items-center justify-center gap-2 rounded-xl border transition ${
                 selectedDate === index
                   ? "border-[#171717] bg-[#171717] dark:border-white dark:bg-white"
                   : "border-[#E5E5E5] bg-transparent hover:border-[#171717] hover:bg-[#171717] dark:border-[#343434] dark:hover:border-white dark:hover:bg-white"

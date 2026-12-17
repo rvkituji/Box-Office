@@ -50,7 +50,7 @@ export default function MovieInfo({
         </div>
       </div>
 
-      <p className="max-w-[900px] text-[16px] leading-[38px] text-white/80">
+      <p className="max-w-225 text-[16px] leading-9.5 text-white/80">
         {overview}
       </p>
     </div>

@@ -26,7 +26,7 @@ export default function FeaturedMovie({ movie }: FeaturedMovieProps) {
     : "";
 
   return (
-    <section className="relative isolate mx-auto mt-3 min-h-[400px] max-w-7xl overflow-hidden bg-neutral-900 text-white sm:mt-6 sm:min-h-[496px] sm:w-11/12 sm:rounded-3xl">
+    <section className="relative isolate mx-auto mt-3 min-h-100 max-w-7xl overflow-hidden bg-neutral-900 text-white sm:mt-6 sm:min-h-124 sm:w-11/12 sm:rounded-3xl">
       {backdropUrl && (
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -37,7 +37,7 @@ export default function FeaturedMovie({ movie }: FeaturedMovieProps) {
       <div className="absolute inset-0 bg-linear-to-r from-neutral-950 via-neutral-950/70 to-transparent" />
       <div className="absolute inset-0 bg-linear-to-t from-neutral-950 via-transparent to-transparent" />
 
-      <div className="relative flex min-h-[400px] max-w-3xl flex-col items-start justify-end px-5 py-10 sm:min-h-[496px] sm:px-12 sm:py-16 lg:px-16">
+      <div className="relative flex min-h-100 max-w-3xl flex-col items-start justify-end px-5 py-10 sm:min-h-124 sm:px-12 sm:py-16 lg:px-16">
         <div className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-stone-100">
           <span className="h-0.5 w-8 bg-red-800" />
           Featured screening
@@ -78,7 +78,7 @@ export default function FeaturedMovie({ movie }: FeaturedMovieProps) {
         <div className="mt-8 flex w-full flex-wrap gap-3">
           <a
             href={`/movie/${movie.id}`}
-            className="flex h-12 w-[174px] shrink-0 items-center justify-around rounded-[10px] border border-black bg-[#82181A] transition hover:bg-[#991B1B]"
+            className="flex h-12 w-43.5 shrink-0 items-center justify-around rounded-[10px] border border-black bg-[#82181A] transition hover:bg-[#991B1B]"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -102,7 +102,7 @@ export default function FeaturedMovie({ movie }: FeaturedMovieProps) {
 
           <a
             href="#now-showing"
-            className="flex h-12 w-[170px] shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#FFFFFF33] bg-[#FFFFFF0D] transition hover:bg-[#FFFFFF1A]"
+            className="flex h-12 w-42.5 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#FFFFFF33] bg-[#FFFFFF0D] transition hover:bg-[#FFFFFF1A]"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"

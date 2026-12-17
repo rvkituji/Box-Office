@@ -45,7 +45,7 @@ export default function MovieHero({ movie }: MovieHeroProps) {
     : null;
 
   return (
-    <section className="relative min-h-[700px] overflow-hidden bg-[#090909]">
+    <section className="relative min-h-175 overflow-hidden bg-[#090909]">
       {backdropUrl && (
         <Image
           src={backdropUrl}
@@ -58,8 +58,8 @@ export default function MovieHero({ movie }: MovieHeroProps) {
       )}
 
       <div className="absolute inset-0 bg-black/65" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-black/60" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#090909] via-black/20 to-black/40" />
+      <div className="absolute inset-0 bg-linear-to-r from-black/60 via-black/30 to-black/60" />
+      <div className="absolute inset-0 bg-linear-to-t from-[#090909] via-black/20 to-black/40" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 sm:px-8">
         <Link
@@ -71,8 +71,8 @@ export default function MovieHero({ movie }: MovieHeroProps) {
         </Link>
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start gap-10 px-4 pb-24 pt-16 sm:px-8 md:flex-row md:items-end md:gap-[54px]">
-        <div className="relative aspect-[2/3] w-[238px] shrink-0 overflow-hidden rounded-[18px] bg-[#171717]">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start gap-10 px-4 pb-24 pt-16 sm:px-8 md:flex-row md:items-end md:gap-13.5">
+        <div className="relative aspect-2/3 w-59.5 shrink-0 overflow-hidden rounded-[18px] bg-[#171717]">
           {posterUrl && (
             <Image
               src={posterUrl}
@@ -84,7 +84,7 @@ export default function MovieHero({ movie }: MovieHeroProps) {
           )}
         </div>
 
-        <div className="max-w-[900px] flex-1 pb-3">
+        <div className="max-w-225 flex-1 pb-3">
           <span className="inline-block rounded-full border border-white/40 px-3 py-1 text-xs font-semibold tracking-wider text-white">
             {movie.hall.toUpperCase()}
           </span>

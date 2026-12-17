@@ -29,7 +29,7 @@ export default function MovieTrailer({ videos }: MovieTrailerProps) {
 
   return (
     <Dialog>
-      <DialogTrigger className="mt-8 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-[600] text-white transition hover:bg-white/15">
+      <DialogTrigger className="mt-8 inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="16"
